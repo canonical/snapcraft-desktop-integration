@@ -39,7 +39,11 @@ fi
 REALHOME=${SNAP_REAL_HOME}
 
 # Set config folder to local path
-export XDG_CONFIG_HOME="$SNAP_USER_DATA/.config"
+if [ "$XDG_CONFIG_HOME_SNAP_USER_COMMON" = "1" ]; then
+    export XDG_CONFIG_HOME="$SNAP_USER_COMMON/.config"
+else
+    export XDG_CONFIG_HOME="$SNAP_USER_DATA/.config"
+fi
 ensure_dir_exists "$XDG_CONFIG_HOME"
 chmod 700 "$XDG_CONFIG_HOME"
 
