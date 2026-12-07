@@ -152,9 +152,14 @@ prepend_dir XDG_DATA_DIRS "$SNAP/usr/share"
 prepend_dir XDG_DATA_DIRS "$SNAP/share"
 prepend_dir XDG_DATA_DIRS "$SNAP/data-dir"
 prepend_dir XDG_DATA_DIRS "$SNAP_USER_DATA"
+prepend_dir XDG_DATA_DIRS "$SNAP_USER_COMMON"
 
 # Set XDG_DATA_HOME to local path
-export XDG_DATA_HOME="$SNAP_USER_DATA/.local/share"
+if [ "$XDG_DATA_HOME_SNAP_USER_COMMON" = "1" ]; then
+    export XDG_DATA_HOME="$SNAP_USER_COMMON/.local/share"
+else
+    export XDG_DATA_HOME="$SNAP_USER_DATA/.local/share"
+fi
 ensure_dir_exists "$XDG_DATA_HOME"
 
 # Workaround for GLib < 2.53.2 not searching for schemas in $XDG_DATA_HOME:
@@ -353,10 +358,10 @@ if [ "$needs_update" = true ]; then
   # GTK 3.20 looks into XDG_DATA_DIRS which has connected themes.
   if [ -d "$SNAP/data-dir/themes" ]; then
     ln -sf "$SNAP/data-dir/themes" "$XDG_DATA_HOME"
-    ln -sfn "$SNAP/data-dir/themes" "$SNAP_USER_DATA/.themes"
+    ln -sfn "$SNAP/data-dir/themes" "$HOME/.themes"
   elif [ -d "$SNAP_DESKTOP_RUNTIME/usr/share/themes" ]; then
     ln -sf "$SNAP_DESKTOP_RUNTIME/usr/share/themes" "$XDG_DATA_HOME"
-    ln -sfn "$SNAP_DESKTOP_RUNTIME/usr/share/themes" "$SNAP_USER_DATA/.themes"
+    ln -sfn "$SNAP_DESKTOP_RUNTIME/usr/share/themes" "$HOME/.themes"
   fi
 fi
 
@@ -417,7 +422,7 @@ fi
 
 # Enable gsettings user changes
 # symlink the dconf file if home plug is connected for read
-DCONF_DEST_USER_DIR="$SNAP_USER_DATA/.config/dconf"
+DCONF_DEST_USER_DIR="$XDG_CONFIG_HOME/dconf"
 if [ ! -f "$DCONF_DEST_USER_DIR/user" ]; then
   if [ -f "$SNAP_REAL_HOME/.config/dconf/user" ]; then
     ensure_dir_exists "$DCONF_DEST_USER_DIR"
